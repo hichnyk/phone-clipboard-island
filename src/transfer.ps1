@@ -32,6 +32,7 @@ function Get-SafeName($raw) {
     $ext = [IO.Path]::GetExtension($name); if ($ext.Length -gt 20) { $ext = '' }
     $base = $name.Substring(0, $name.Length - $ext.Length).TrimEnd(' ', '.')
     if (-not $base) { $base = 'file' }
+    if ("$base$ext" -eq 'desktop.ini') { $base = '_desktop' }     # цей файл міняє вигляд папки у Windows
     if ($base -match '^(con|prn|aux|nul|com\d|lpt\d)(\.|$)') { $base = "_$base" }
     if ($base.Length -gt 120) { $base = $base.Substring(0, 120).TrimEnd(' ', '.') }
     return @($base, $ext)
@@ -53,6 +54,10 @@ function Receive-File {
             try { [IO.File]::Move($part, $file); break } catch [IO.IOException] { if (-not [IO.File]::Exists($file)) { throw } }
         }
     } finally { if ([IO.File]::Exists($part)) { [IO.File]::Delete($part) } }
+    # Позначка "з іншого пристрою": перед запуском такої програми Windows попередить. Фото, відео й музиці вона не потрібна
+    if ($ext -notmatch '^\.(png|jpe?g|gif|heic|heif|webp|bmp|tiff?|mov|mp4|m4v|mp3|m4a|wav|txt)$') {
+        try { Set-Content -LiteralPath $file -Stream Zone.Identifier -Value '[ZoneTransfer]', 'ZoneId=3' -Encoding Ascii } catch {}
+    }
     $list = $null
     if ($Link.Batches.TryGetValue([string]$Headers['x-batch'], [ref]$list)) { $list.Enqueue($file) }
     Send-Short '200 OK' 'ok'

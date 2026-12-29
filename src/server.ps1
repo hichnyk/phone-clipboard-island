@@ -46,7 +46,7 @@ function Send-Reply($stream, $status, $text) {
 }
 
 function Send-Bytes($stream, $status, $type, [byte[]]$body) {
-    $head = "HTTP/1.1 $status`r`nContent-Type: $type`r`nContent-Length: $($body.Length)`r`nConnection: close`r`n`r`n"
+    $head = "HTTP/1.1 $status`r`nContent-Type: $type`r`nContent-Length: $($body.Length)`r`nX-Content-Type-Options: nosniff`r`nX-Frame-Options: DENY`r`nConnection: close`r`n`r`n"
     $h = [Text.Encoding]::ASCII.GetBytes($head)
     $stream.Write($h, 0, $h.Length)
     $stream.Write($body, 0, $body.Length)
@@ -182,7 +182,7 @@ function Test-LocalAddress($ip) {
     return $ip.ToString() -match '^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)'
 }
 
-Write-Log "версія 14 запущена, адреса: $($link.Ips -join ', ')"
+Write-Log "версія 15 запущена, адреса: $($link.Ips -join ', ')"
 
 # Wi-Fi-карта ПК часом не чує загальних запитів "де цей ПК?", і телефон не може його знайти.
 # Тому ПК сам нагадує про себе: знайомим пристроям кожні 10 с, усій домашній мережі кожні 5 хв.
@@ -190,6 +190,14 @@ $near = @{}
 $calls = New-Object Collections.ArrayList
 $nextNear = $nextAll = [DateTime]::MinValue
 
+# У публічній мережі (кафе, готель) чужі пристрої не шукаємо, лише в тій, яку Windows вважає приватною
+function Get-PrivateAddress {
+    try {
+        $index = @(Get-NetConnectionProfile -ErrorAction Stop | Where-Object { "$($_.NetworkCategory)" -ne 'Public' } | ForEach-Object { $_.InterfaceIndex })
+        if ($index.Count) { return @(Get-NetIPAddress -AddressFamily IPv4 -InterfaceIndex $index -ErrorAction Stop | ForEach-Object { $_.IPAddress }) }
+    } catch {}
+    return @()
+}
 function Send-Hello {
     foreach ($c in @($calls | Where-Object { $_.Task.IsCompleted })) {
         if ($c.Task.Status -eq 'RanToCompletion' -and "$($c.Task.Result.Status)" -eq 'Success') { $near[$c.To] = $true }
@@ -202,7 +210,8 @@ function Send-Hello {
         # Адреса може з'явитися пізніше, якщо Windows ще підключається до Wi-Fi
         $link.Ips = Get-HomeAddress
         if ($link.Ips) { $script:nextAll = $now.AddMinutes(5) }
-        $to = foreach ($ip in $link.Ips) { $net = $ip -replace '\d+$', ''; 1..254 | ForEach-Object { "$net$_" } | Where-Object { $_ -ne $ip } }
+        $home4 = Get-PrivateAddress
+        $to = foreach ($ip in @($link.Ips | Where-Object { $_ -in $home4 })) { $net = $ip -replace '\d+$', ''; 1..254 | ForEach-Object { "$net$_" } | Where-Object { $_ -ne $ip } }
     }
     $script:nextNear = $now.AddSeconds(10)
     foreach ($a in $to) {
@@ -227,7 +236,9 @@ while (-not $link.Exit) {
     }
     $client = $listener.AcceptTcpClient()
     try {
-        $client.ReceiveTimeout = 10000
+        # Хто мовчить або шле запит по літері, не повинен тримати всю програму
+        $client.ReceiveTimeout = 2000
+        $clock = [Diagnostics.Stopwatch]::StartNew()
         $client.SendTimeout = 15000
         $from = $client.Client.RemoteEndPoint.Address
         if (-not (Test-LocalAddress $from)) { Write-Log "відхилено: $from не з домашньої мережі"; continue }
@@ -238,9 +249,10 @@ while (-not $link.Exit) {
         $head = New-Object System.Text.StringBuilder
         while (-not $head.ToString().EndsWith("`r`n`r`n")) {
             $b = $stream.ReadByte()
-            if ($b -lt 0 -or $head.Length -gt 16384) { throw "bad request" }
+            if ($b -lt 0 -or $head.Length -gt 16384 -or $clock.ElapsedMilliseconds -gt 4000) { throw "bad request" }
             [void]$head.Append([char]$b)
         }
+        $client.ReceiveTimeout = 10000
         $lines = $head.ToString() -split "`r`n"
         $method, $path = ($lines[0] -split ' ')[0, 1]
         $headers = @{}

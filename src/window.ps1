@@ -472,7 +472,7 @@ function Update-Guide {
     $warn = New-Text (L 'g_warn') 13 '#FFFFB340'; $warn.Margin = '4,2,4,0'; [void]$v.Guide.Children.Add($warn)
 }
 function Request-Access {
-    try { Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $Dir 'allow.ps1')`"" }
+    try { Start-Process "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $Dir 'allow.ps1')`"" }
     catch {}     # людина натиснула "Ні" у вікні Windows
 }
 function Update-Access {
@@ -571,7 +571,7 @@ function Build-Content {
 function Open-Photos {
     $folder = Get-PhotoFolder
     if (-not [IO.Directory]::Exists($folder)) { [void][IO.Directory]::CreateDirectory($folder) }
-    Start-Process explorer.exe "`"$folder`""
+    Start-Process "$env:SystemRoot\explorer.exe" "`"$folder`""
 }
 function Open-Window($page) {
     if ($ui.Window) {
