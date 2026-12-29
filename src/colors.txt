@@ -1,0 +1,175 @@
+﻿# Кольори для пошуку: українська назва | English | HEX. Можна дописувати свої рядки.
+Синій ВПС|Air Force blue|5D8AA8
+Ціано-блакитний|Alice blue|F0F8FF
+Алізариновий червоний|Alizarin crimson|E32636
+Амарантовий|Amaranth|E52B50
+Амарантово-рожевий|Amaranth pink|F19CBB
+Бурштиновий|Amber|FFBF00
+Яскраво-бурштиновий|Amber (SAE/ECE)|FF7E00
+Аметистовий|Amethyst|9966CC
+Абрикосовий|Apricot|FBCEB1
+Аквамариновий|Aquamarine|7FFFD4
+Армійський зелений|Army green|4B5320
+Спаржевий|Asparagus|7BA05B
+Лазуровий|Azure|007FFF
+Блідо-блакитний|Baby blue|89CFF0
+Бежевий|Beige|F5F5DC
+Бісквітний|Bisque|FFE4C4
+Чорний|Black|000000
+Мигдалевий|Blanched almond|FFEBCD
+Синій|Blue|0000FF
+Синьо-фіолетовий|Blue violet|8A2BE2
+Бронзовий|Bronze|CD7F32
+Коричневий|Brown|964B00
+Бордовий|Burgundy|800020
+Палена сієна|Burnt sienna|E97451
+Палена умбра|Burnt umber|8A3324
+Верблюжий|Camel|C19A6B
+Кармінний|Carmine|960018
+Морквяний|Carrot orange|ED9121
+Селадоновий|Celadon|ACE1AF
+Небесний церулеум|Cerulean|007BA7
+Шампань|Champagne|F7E7CE
+Шартрез|Chartreuse|7FFF00
+Вишневий|Cherry|DE3163
+Шоколадний|Chocolate|D2691E
+Цинамоновий|Cinnamon|7B3F00
+Лимонно-цитриновий|Citrine|E4D00A
+Кобальтовий синій|Cobalt blue|0047AB
+Кавовий|Coffee|6F4E37
+Мідний|Copper|B87333
+Кораловий|Coral|FF7F50
+Волошковий|Cornflower blue|6495ED
+Кукурудзяний|Corn|FBEC5D
+Кремовий|Cream|FFFDD0
+Малиново-червоний|Crimson|DC143C
+Ціан|Cyan|00FFFF
+Темно-синій|Dark blue|00008B
+Темний ціан|Dark cyan|008B8B
+Темно-сірий|Dark gray|A9A9A9
+Темно-зелений|Dark green|006400
+Темний хакі|Dark khaki|BDB76B
+Темно-пурпуровий|Dark magenta|8B008B
+Темно-оливковий|Dark olive green|556B2F
+Темно-помаранчевий|Dark orange|FF8C00
+Темна орхідея|Dark orchid|9932CC
+Темно-червоний|Dark red|8B0000
+Темний лосось|Dark salmon|E9967A
+Темно-бірюзовий|Dark turquoise|00CED1
+Темно-фіолетовий|Dark violet|9400D3
+Насичений рожевий|Deep pink|FF1493
+Насичений небесний|Deep sky blue|00BFFF
+Джинсовий|Denim|1560BD
+Захисний синій|Dodger blue|1E90FF
+Баклажановий|Eggplant|614051
+Яєчна шкаралупа|Eggshell|F0EAD6
+Електричний синій|Electric blue|7DF9FF
+Електричний індиго|Electric indigo|6F00FF
+Електричний лайм|Electric lime|CCFF00
+Електричний фіолетовий|Electric violet|8F00FF
+Смарагдовий|Emerald|50C878
+Папороттевий|Fern green|4F7942
+Цегляний|Firebrick|B22222
+Лісовий зелений|Forest green|228B22
+Фуксія|Fuchsia|FF00FF
+Гейнсборо|Gainsboro|DCDCDC
+Золотий|Gold|FFD700
+Золотисто-березовий|Goldenrod|DAA520
+Сірий|Gray|808080
+Зелений|Green|008000
+Жовто-зелений світлий|Green yellow|ADFF2F
+Геліотроповий|Heliotrope|DF73FF
+Медова роса|Honeydew|F0FFF0
+Гарячий рожевий|Hot pink|FF69B4
+Індійський червоний|Indian red|CD5C5C
+Індиго|Indigo|4B0082
+Слонова кістка|Ivory|FFFFF0
+Нефритовий|Jade|00A86B
+Хакі|Khaki|C3B091
+Лавандовий|Lavender|E6E6FA
+Лавандово-рожевий|Lavender blush|FFF0F5
+Трав'яний|Lawn green|7CFC00
+Лимонний|Lemon|FFF700
+Лимонний шифон|Lemon chiffon|FFFACD
+Світло-синій|Light blue|ADD8E6
+Світло-кораловий|Light coral|F08080
+Світло-сірий|Light gray|D3D3D3
+Світло-зелений|Light green|90EE90
+Світло-рожевий|Light pink|FFB6C1
+Світло-небесний|Light sky blue|87CEFA
+Світло-жовтий|Light yellow|FFFFE0
+Бузковий|Lilac|C8A2C8
+Лаймовий|Lime|00FF00
+Лаймово-зелений|Lime green|32CD32
+Лляний|Linen|FAF0E6
+Пурпуровий (маджента)|Magenta|FF00FF
+Малахітовий|Malachite|0BDA51
+Каштановий|Maroon|800000
+Мальвовий|Mauve|E0B0FF
+Опівнічний синій|Midnight blue|191970
+М'ятний|Mint|3EB489
+М'ятний крем|Mint cream|F5FFFA
+Туманна троянда|Misty rose|FFE4E1
+Гірчичний|Mustard|FFDB58
+Флотський синій|Navy blue|000080
+Неоновий зелений|Neon green|39FF14
+Вохра|Ochre|CC7722
+Старе золото|Old gold|CFB53B
+Оливковий|Olive|808000
+Оливково-зелений|Olive drab|6B8E23
+Помаранчевий|Orange|FFA500
+Помаранчево-червоний|Orange red|FF4500
+Орхідея|Orchid|DA70D6
+Блідо-зелений|Pale green|98FB98
+Блідо-бірюзовий|Pale turquoise|AFEEEE
+Персиковий|Peach|FFE5B4
+Грушевий|Pear|D1E231
+Барвінковий|Periwinkle|CCCCFF
+Перський синій|Persian blue|1C39BB
+Рожевий|Pink|FFC0CB
+Фісташковий|Pistachio|93C572
+Сливовий|Plum|DDA0DD
+Пороховий синій|Powder blue|B0E0E6
+Берлінська лазур|Prussian blue|003153
+Гарбузовий|Pumpkin|FF7518
+Фіолетово-пурпуровий|Purple|800080
+Малиновий|Raspberry|E30B5C
+Червоний|Red|FF0000
+Троянда|Rose|FF007F
+Рожево-коричневий|Rosy brown|BC8F8F
+Королівський синій|Royal blue|4169E1
+Рубіновий|Ruby|E0115F
+Іржавий|Rust|B7410E
+Шафрановий|Saffron|F4C430
+Лососевий|Salmon|FA8072
+Пісочний|Sandy brown|F4A460
+Сапфіровий|Sapphire|0F52BA
+Багряний|Scarlet|FF2400
+Морський зелений|Sea green|2E8B57
+Мушлевий|Seashell|FFF5EE
+Сепія|Sepia|704214
+Сієна|Sienna|A0522D
+Срібний|Silver|C0C0C0
+Небесно-блакитний|Sky blue|87CEEB
+Сланцево-синій|Slate blue|6A5ACD
+Сланцево-сірий|Slate gray|708090
+Білосніжний|Snow|FFFAFA
+Весняний зелений|Spring green|00FF7F
+Сталевий синій|Steel blue|4682B4
+Мандариновий|Tangerine|F28500
+Засмаглий|Tan|D2B48C
+Чайний зелений|Tea green|D0F0C0
+Синьо-зелений|Teal|008080
+Теракотовий|Terra cotta|E2725B
+Чортополоховий|Thistle|D8BFD8
+Томатний|Tomato|FF6347
+Бірюзовий|Turquoise|40E0D0
+Ультрамариновий|Ultramarine|120A8F
+Ванільний|Vanilla|F3E5AB
+Кіновар|Vermilion|E34234
+Фіолетовий|Violet|8B00FF
+Пшеничний|Wheat|F5DEB3
+Білий|White|FFFFFF
+Гліцинієвий|Wisteria|C9A0DC
+Жовтий|Yellow|FFFF00
+Жовто-зелений|Yellow green|9ACD32
