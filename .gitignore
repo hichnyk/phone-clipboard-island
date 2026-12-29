@@ -1,0 +1,12 @@
+# Built files
+dist/
+*.exe
+
+# Personal data the app creates next to itself. Never commit it
+key.txt
+settings.json
+log.txt
+open-look.flag
+pictures/
+Photos/
+Фото з телефона/
