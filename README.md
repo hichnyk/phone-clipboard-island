@@ -77,6 +77,9 @@ Keep the page open and the screen on during a transfer: iOS pauses pages in the 
 - **The connection is not encrypted** (plain HTTP). Use the app only on a home network you trust, never on public Wi-Fi.
 - Every request needs your key, which is created on first launch. Do not share it or show it in screenshots.
 - **Allow access** opens one port (8765) for devices on your private network only. If Windows had earlier blocked incoming connections for `powershell.exe`, that block is switched off.
+- To help the phone find the PC, the app pings devices on your network: known ones every 10 seconds, the whole local network every 5 minutes. It scans only networks that Windows treats as private.
+- Received programs and documents are marked as coming from another device, so Windows warns you before running them.
+- If someone learned your key, quit the app, delete `key.txt` and start it again: a new key is created. Then update the shortcuts and the bookmark.
 - Received photos and files are saved in the app folder. Delete the ones you do not need. The Files page shows only what you copied on the PC yourself.
 
 ## Limits
