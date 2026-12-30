@@ -143,7 +143,7 @@ $poll.Add_Tick({
     if ($ui.V -and $ui.Seen -ne $Link.Allowed) { Update-Access }
     if ($Link.Open) { $Link.Open = $false; try { Open-Window $(if ($Link.First -or -not $Link.Allowed) { 'Guide' }) } catch { $Link.Error = "вікно: $_ $($_.ScriptStackTrace)" } }
     if ($Link.Show.WaitOne(0)) { try { Open-Window } catch { $Link.Error = "вікно: $_ $($_.ScriptStackTrace)" } }
-    $e = $null; if ($Link.Queue.TryDequeue([ref]$e)) { try { Show-Island $e } catch { $Link.Error = "чолка: $_" } }
+    $e = $null; if ($Link.Queue.TryDequeue([ref]$e)) { if ($look.Island) { try { Show-Island $e } catch { $Link.Error = "чолка: $_" } } }   # вимкнена чолка просто пропускає подію
 })
 $poll.Start()
 # Несподівана помилка в одній кнопці не повинна зупиняти всю програму

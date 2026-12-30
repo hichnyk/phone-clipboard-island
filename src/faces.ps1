@@ -2,7 +2,7 @@
 $figureIds = 'smile', 'wink', 'cat', 'heart', 'stars', 'wave', 'check', 'none'
 $settingsFile = Join-Path $Dir 'settings.json'
 $picDir = Join-Path $Dir 'pictures'
-$look = @{ Face = 'smile'; Mode = 'one'; Fav = @(); Color = '#FFFFD60A'; Lang = $defaultLang; History = @() }
+$look = @{ Face = 'smile'; Mode = 'one'; Fav = @(); Color = '#FFFFD60A'; Lang = $defaultLang; History = @(); Island = $true }
 if (-not [IO.Directory]::Exists($picDir)) { [void][IO.Directory]::CreateDirectory($picDir) }
 
 function L($key) { Get-Text $key $look.Lang }
@@ -37,6 +37,7 @@ function Get-NextFace {
 
 try {
     $saved = [IO.File]::ReadAllText($settingsFile) | ConvertFrom-Json
+    if ($saved.Island -is [bool]) { $look.Island = $saved.Island }
     if ($saved.Color -match '^#FF[0-9A-F]{6}$') { $look.Color = [string]$saved.Color }
     if ($langs -contains $saved.Lang) { $look.Lang = [string]$saved.Lang }
     $look.History = @($saved.History | Where-Object { $_ -match '^#FF[0-9A-F]{6}$' } | Select-Object -First 10)

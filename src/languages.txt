@@ -7,7 +7,9 @@ nav_look|Фігурка|Figure|Figurka|Figur|Figura|Figura|Figurine|Figür|ფ�
 nav_color|Колір|Color|Kolor|Farbe|Colore|Color|Couleur|Renk|ფერი|カラー|颜色
 nav_lang|Мова|Language|Język|Sprache|Lingua|Idioma|Langue|Dil|ენა|言語|语言
 nav_link|Підключення|Connection|Połączenie|Verbindung|Connessione|Conexión|Connexion|Bağlantı|კავშირი|接続|连接
-sample|Ось так виглядатиме|This is how it looks|Tak to będzie wyglądać|So sieht es aus|Ecco come apparirà|Así se verá|Voici le résultat|Böyle görünecek|ასე გამოჩნდება|このように表示されます|效果预览
+sample|Ось так виглядатиме|This is how it looks|Tak to będzie wyglądać|So sieht es aus|Ecco come apparirà|Así se verá|Voici le résultat|Böyle görünecek|ასე გამოჩნდება|このように表示されます|效果预览
+island|Показувати чолку|Show the island|Pokazuj wyspę|Insel anzeigen|Mostra l'isola|Mostrar la isla|Afficher l'îlot|Adayı göster|კუნძულის ჩვენება|アイランドを表示|显示灵动岛
+island_sub|Якщо вимкнути, усе приходитиме тихо, без сповіщення вгорі екрана|When off, everything still arrives, just without a notice at the top of the screen|Po wyłączeniu wszystko nadal dociera, ale bez powiadomienia u góry ekranu|Wenn aus, kommt alles weiterhin an, nur ohne Hinweis oben am Bildschirm|Se disattivata, tutto continua ad arrivare, ma senza avviso in alto sullo schermo|Si se desactiva, todo sigue llegando, pero sin aviso en la parte superior de la pantalla|Si désactivé, tout arrive toujours, mais sans notification en haut de l'écran|Kapalıyken her şey yine gelir, yalnızca ekranın üstünde bildirim çıkmaz|გამორთვისას ყველაფერი კვლავ მოვა, მაგრამ ეკრანის ზედა ნაწილში შეტყობინების გარეშე|オフにしても受信は続きますが、画面上部の通知は表示されません|关闭后仍会正常接收，只是屏幕顶部不再显示通知
 show|Що показувати|What to show|Co pokazywać|Was angezeigt wird|Cosa mostrare|Qué mostrar|Que montrer|Ne gösterilsin|რა გამოჩნდეს|表示するもの|显示内容
 mode_one|Вибрану|Selected|Wybraną|Ausgewählte|Quella scelta|La elegida|Celle choisie|Seçileni|არჩეული|選択中のみ|所选图案
 mode_all|Щоразу іншу|Random|Losową|Zufällig|Casuale|Aleatoria|Au hasard|Rastgele|შემთხვევითი|ランダム|随机

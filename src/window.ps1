@@ -85,6 +85,7 @@ $pageXaml = @"
     </Border>
     <Grid>
       <ScrollViewer x:Name="PageLook" VerticalScrollBarVisibility="Visible" Focusable="False" Visibility="Collapsed"><StackPanel Margin="0,0,0,18">
+        <Border Background="#FF2C2C2E" CornerRadius="14" Padding="18,13" Margin="0,0,0,18"><DockPanel><CheckBox x:Name="IslandOn" DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center" Margin="14,0,0,0" AutomationProperties.Name="{{island}}"/><StackPanel VerticalAlignment="Center"><TextBlock Text="{{island}}"/><TextBlock Text="{{island_sub}}" FontSize="13" Foreground="#FFB8B8BE" Margin="0,2,0,0" TextWrapping="Wrap"/></StackPanel></DockPanel></Border>
         <DockPanel><TextBlock Text="{{show}}" Style="{StaticResource H}" Margin="0,0,16,0"/><Border Background="#FF2C2C2E" CornerRadius="11" Padding="3" HorizontalAlignment="Left"><StackPanel Orientation="Horizontal">
           <RadioButton x:Name="ModeOne" Tag="one" GroupName="mode" Style="{StaticResource Seg}" Content="{{mode_one}}"/><RadioButton x:Name="ModeAll" Tag="all" GroupName="mode" Style="{StaticResource Seg}" Content="{{mode_all}}"/><RadioButton x:Name="ModeFav" Tag="fav" GroupName="mode" Style="{StaticResource Seg}"/>
         </StackPanel></Border></DockPanel>
@@ -151,6 +152,7 @@ function Glyph($code, $size, $color) {
 function Name-For($el, $text) { $el.ToolTip = $text; [Windows.Automation.AutomationProperties]::SetName($el, $text) }
 
 # ---- сторінка "Фігурка"
+function Update-IslandSwitch { $v = $ui.V; $v.IslandOn.IsChecked = $look.Island; $v.Stage.Opacity = if ($look.Island) { 1 } else { 0.35 } }
 function Update-Preview {
     $v = $ui.V; if (-not $v) { return }
     $v.PreviewFace.Child = try { New-Face (Get-NextFace) $look.Color } catch { $null }
@@ -507,6 +509,11 @@ function Build-Content {
     foreach ($id in $figureIds) { [void]$v.Figures.Children.Add((New-Tile $id)) }
     Update-Pictures
     foreach ($m in 'ModeOne', 'ModeAll', 'ModeFav') { $v[$m].Add_Click({ $look.Mode = $this.Tag; Save-Look; Update-Marks; Update-Preview }) }
+    $v.IslandOn.Add_Click({
+        $look.Island = [bool]$this.IsChecked; Save-Look; Update-IslandSwitch
+        if (-not $look.Island -and $win.IsVisible) { Close-Island }
+    })
+    Update-IslandSwitch
     $v.Add.Add_Click({ Ask-Pictures }); $v.AddEmpty.Add_Click({ Ask-Pictures })
     $root.Add_Drop({ if ($_.Data.GetDataPresent('FileDrop')) { Show-Page 'Look'; Add-Pictures $_.Data.GetData('FileDrop') } })
 
