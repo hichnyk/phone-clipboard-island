@@ -11,7 +11,7 @@ Apple devices share a clipboard with each other, but not with Windows. This smal
 
 - Sends **text and photos** both ways between iPhone/iPad and Windows
 - Sends **large files, videos and many photos at once** through a page in Safari
-- Shows an **animated island**; click a photo in it to open the photo
+- Shows an **animated island**; click a photo in it to open the photo. You can turn the island off if you do not need it
 - Lets you **customize the island**: built-in figures, your own pictures and GIFs, favorites that take turns, any color
 - Speaks **11 languages**: Ukrainian, English, Polish, German, Italian, Spanish, French, Turkish, Georgian, Japanese, Chinese
 - Runs quietly next to the clock and can start with Windows
