@@ -11,7 +11,7 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 New-Item -ItemType Directory -Force $app | Out-Null
 
 # Only known files, so that personal data can never slip into the archive
-foreach ($file in 'server.ps1', 'island.ps1', 'faces.ps1', 'window.ps1', 'strings.ps1', 'allow.ps1', 'files.ps1', 'transfer.ps1', 'files.html', 'languages.txt', 'colors.txt', 'icon.ico') {
+foreach ($file in 'server.ps1', 'island.ps1', 'faces.ps1', 'window.ps1', 'strings.ps1', 'allow.ps1', 'files.ps1', 'transfer.ps1', 'hello.ps1', 'files.html', 'languages.txt', 'colors.txt', 'icon.ico') {
     Copy-Item (Join-Path $src $file) $app
 }
 foreach ($file in 'README.md', 'README.uk.md', 'LICENSE') { Copy-Item (Join-Path $root $file) $app }

@@ -6,6 +6,7 @@ dist/
 key.txt
 settings.json
 log.txt
+log.old.txt
 open-look.flag
 pictures/
 Photos/

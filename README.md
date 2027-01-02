@@ -69,7 +69,7 @@ Keep the page open and the screen on during a transfer: iOS pauses pages in the 
 - On the phone: Settings → Privacy & Security → Local Network → turn on **Shortcuts**.
 - Open `http://<your PC address>:8765/` in Safari. If you see a reply, the connection works and the problem is in the shortcut.
 - Routers sometimes give the PC a new address. Compare it with the one on the **Connection** page, or reserve the address in your router.
-- `log.txt` in the app folder records connections, but never what you copied.
+- `log.txt` in the app folder records connections, but never what you copied. The previous log is kept as `log.old.txt`.
 
 ## Privacy and security
 
