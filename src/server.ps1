@@ -1,6 +1,6 @@
 ﻿# Приймає і віддає текст буфера обміну в домашній мережі (для "Команд" на iPhone/iPad)
 # Вікна з текстом немає: усе видно в самій програмі, а журнал лежить у log.txt
-param([switch]$Quiet)
+param([switch]$Quiet, [int]$After)
 $ErrorActionPreference = 'Stop'
 $port = 8765
 $maxSize = 40MB
@@ -21,7 +21,7 @@ $key = [IO.File]::ReadAllText($keyFile).Trim()
 $logFile = Join-Path $dir 'log.txt'
 function Write-Log($text) {
     try {
-        if ([IO.File]::Exists($logFile) -and (New-Object IO.FileInfo $logFile).Length -gt 200KB) { [IO.File]::Delete($logFile) }
+        if ([IO.File]::Exists($logFile) -and (New-Object IO.FileInfo $logFile).Length -gt 200KB) { [IO.File]::Copy($logFile, (Join-Path $dir 'log.old.txt'), $true); [IO.File]::Delete($logFile) }
         [IO.File]::AppendAllText($logFile, "$(Get-Date -Format 'dd.MM HH:mm:ss')  $text`r`n")
     } catch {}
 }
@@ -31,6 +31,9 @@ function T($key) {
     try { $lang = [string]([IO.File]::ReadAllText((Join-Path $dir 'settings.json')) | ConvertFrom-Json).Lang } catch {}
     return Get-Text $key $lang
 }
+
+# Після зависання програма запускає себе знову: чекаємо, поки попередня копія зникне
+if ($After) { try { Wait-Process -Id $After -Timeout 20 -ErrorAction Stop } catch {} }
 
 # Програма має бути одна. Якщо вона вже працює, просимо її показати вікно
 $first = $false
@@ -164,8 +167,11 @@ if ($allowed) { Start-Listening }
 
 # Спільне з вікном і "чолкою", які живуть в окремому потоці. Якщо вони не запустяться, передача все одно працює
 $link = [hashtable]::Synchronized(@{ Queue = (New-Object 'System.Collections.Concurrent.ConcurrentQueue[object]'); Exit = $false; Open = -not $Quiet; Error = $null; Port = $port; Key = $key; Ips = (Get-HomeAddress); Last = $null; First = $isNew; Allowed = $allowed; Show = $show; Shared = [hashtable]::Synchronized(@{})
+    # Beat рухає основна черга, Pulse рухає потік із сигналами: так вони бачать, чи живий сусід
+    Beat = 0; Pulse = 0; Step = 'запуск'; HelloStep = ''; Hello = 0; Reopen = $false; Work = $null; Near = (New-Object 'System.Collections.Concurrent.ConcurrentDictionary[string,bool]')
     Notes = (New-Object 'System.Collections.Concurrent.ConcurrentQueue[string]'); Batches = (New-Object 'System.Collections.Concurrent.ConcurrentDictionary[string,System.Collections.Concurrent.ConcurrentQueue[string]]') })
 . ([ScriptBlock]::Create([IO.File]::ReadAllText((Join-Path $dir 'files.ps1'))))
+$link.Work = [Collections.ArrayList]::Synchronized($work); $work = $link.Work
 $space = [RunspaceFactory]::CreateRunspace()
 $space.ApartmentState = 'STA'; $space.ThreadOptions = 'ReuseThread'; $space.Open()
 $island = [PowerShell]::Create(); $island.Runspace = $space
@@ -182,68 +188,67 @@ function Test-LocalAddress($ip) {
     return $ip.ToString() -match '^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)'
 }
 
-Write-Log "версія 16 запущена, адреса: $($link.Ips -join ', ')"
+Write-Log "версія 17 запущена$(if ($After) { ' після зависання' }), адреса: $($link.Ips -join ', ')"
 
 # Wi-Fi-карта ПК часом не чує загальних запитів "де цей ПК?", і телефон не може його знайти.
-# Тому ПК сам нагадує про себе: знайомим пристроям кожні 10 с, усій домашній мережі кожні 5 хв.
-$near = @{}
-$calls = New-Object Collections.ArrayList
-$nextNear = $nextAll = [DateTime]::MinValue
-
-# У публічній мережі (кафе, готель) чужі пристрої не шукаємо, лише в тій, яку Windows вважає приватною
-function Get-PrivateAddress {
-    try {
-        $index = @(Get-NetConnectionProfile -ErrorAction Stop | Where-Object { "$($_.NetworkCategory)" -ne 'Public' } | ForEach-Object { $_.InterfaceIndex })
-        if ($index.Count) { return @(Get-NetIPAddress -AddressFamily IPv4 -InterfaceIndex $index -ErrorAction Stop | ForEach-Object { $_.IPAddress }) }
-    } catch {}
-    return @()
+# Тому ПК сам нагадує про себе. Це робить hello.ps1 в окремому потоці, а тут лише стежимо, чи він живий
+$helloCode = [IO.File]::ReadAllText((Join-Path $dir 'hello.ps1'))
+$hello = $null; $pulse = -1; $quietFor = 0; $clockMain = [Diagnostics.Stopwatch]::StartNew(); $lastMain = 0
+function Start-Hello {
+    $link.Hello++
+    $s = [RunspaceFactory]::CreateRunspace(); $s.ApartmentState = 'STA'; $s.ThreadOptions = 'ReuseThread'; $s.Open()
+    $script:hello = [PowerShell]::Create(); $hello.Runspace = $s
+    [void]$hello.AddScript($helloCode).AddArgument($link).AddArgument($dir).AddArgument($link.Hello).AddArgument($port)
+    [void]$hello.BeginInvoke()
+    $script:quietFor = 0
 }
-function Send-Hello {
-    foreach ($c in @($calls | Where-Object { $_.Task.IsCompleted })) {
-        if ($c.Task.Status -eq 'RanToCompletion' -and "$($c.Task.Result.Status)" -eq 'Success') { $near[$c.To] = $true }
-        $c.Ping.Dispose(); $calls.Remove($c)
-    }
-    $now = [DateTime]::UtcNow
-    if ($calls.Count -gt 0 -or $now -lt $script:nextNear) { return }
-    $to = @($near.Keys)
-    if (-not $link.Ips -or $now -ge $script:nextAll) {
-        # Адреса може з'явитися пізніше, якщо Windows ще підключається до Wi-Fi
-        $link.Ips = Get-HomeAddress
-        if ($link.Ips) { $script:nextAll = $now.AddMinutes(5) }
-        $home4 = Get-PrivateAddress
-        $to = foreach ($ip in @($link.Ips | Where-Object { $_ -in $home4 })) { $net = $ip -replace '\d+$', ''; 1..254 | ForEach-Object { "$net$_" } | Where-Object { $_ -ne $ip } }
-    }
-    $script:nextNear = $now.AddSeconds(10)
-    foreach ($a in $to) {
-        $p = New-Object Net.NetworkInformation.Ping
-        [void]$calls.Add([pscustomobject]@{ To = $a; Ping = $p; Task = $p.SendPingAsync($a, 1500) })
+function Watch-Hello {
+    $now = $clockMain.Elapsed.TotalSeconds; $step = [Math]::Min(5.0, $now - $lastMain); $script:lastMain = $now
+    if ($link.Pulse -ne $pulse) { $script:pulse = $link.Pulse; $script:quietFor = 0; return }
+    $script:quietFor += $step
+    if ($quietFor -gt 60) {
+        $why = $hello.InvocationStateInfo.Reason
+        Write-Log "сигнали зупинилися на кроці '$($link.HelloStep)', запускаю знову$(if ($why) { ': ' + $why.Message })"
+        Start-Hello
     }
 }
-
+# Закриваємо й відкриваємо порт, якщо він перестав приймати
+function Reset-Listener($why) {
+    Write-Log "порт перестав приймати, відкриваю знову ($why)"
+    try { $listener.Stop() } catch {}
+    try { $script:listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Any, $port); $listener.Start() } catch { Write-Log "порт не відкрився: $($_.Exception.Message)"; Start-Sleep -Seconds 2 }
+}
 while (-not $link.Allowed -and -not $link.Exit) {
     if (Test-Allowed) { Start-Listening; $link.Allowed = $true; Write-Log 'доступ дозволено' } else { Start-Sleep -Milliseconds 1200 }
     if ($link.Error) { Write-Log "помилка, $($link.Error)"; $link.Error = $null }
 }
 $sick = $false
+Start-Hello
 while (-not $link.Exit) {
-    if (-not $listener.Pending()) {
+    $link.Beat++; $link.Step = 'очікування'
+    if ($link.Reopen) { $link.Reopen = $false; Reset-Listener 'не відповідає сам собі' }
+    try { $waiting = $listener.Pending() } catch { Reset-Listener $_.Exception.Message; continue }
+    Watch-Hello
+    if (-not $waiting) {
         if ($link.Error) { Write-Log "помилка, $($link.Error)"; $link.Error = $null }
         if (-not $sick -and "$($island.InvocationStateInfo.State)" -eq 'Failed') { $sick = $true; Write-Log "вікно не запустилося: $($island.InvocationStateInfo.Reason.Message)" }
-        try { Send-Hello } catch { $calls.Clear() }
-        if ($work.Count) { Clear-Work }
+        if ($work.Count -or -not $link.Notes.IsEmpty) { Clear-Work }
         Start-Sleep -Milliseconds 150
         continue
     }
-    $client = $listener.AcceptTcpClient()
+    $client = $null
     try {
+        $link.Step = 'підключення'
+        $client = $listener.AcceptTcpClient()
         # Хто мовчить або шле запит по літері, не повинен тримати всю програму
         $client.ReceiveTimeout = 2000
         $clock = [Diagnostics.Stopwatch]::StartNew()
         $client.SendTimeout = 15000
         $from = $client.Client.RemoteEndPoint.Address
         if (-not (Test-LocalAddress $from)) { Write-Log "відхилено: $from не з домашньої мережі"; continue }
-        $near["$from"] = $true
-        if ("$from" -notin $link.Ips) { $link.Last = "$(Get-Date -Format 'HH:mm')  ·  $from" }
+        $own = [Net.IPAddress]::IsLoopback($from) -or "$from" -in $link.Ips
+        if (-not $own) { $link.Near["$from"] = $true }
+        if (-not $own) { $link.Last = "$(Get-Date -Format 'HH:mm')  ·  $from" }
         $stream = $client.GetStream()
 
         $head = New-Object System.Text.StringBuilder
@@ -261,6 +266,9 @@ while (-not $link.Exit) {
             if ($i -gt 0) { $headers[$l.Substring(0, $i).Trim().ToLower()] = $l.Substring($i + 1).Trim() }
         }
 
+        # Програма перевіряє сама себе: чи порт приймає
+        if ($path -eq '/self' -and [Net.IPAddress]::IsLoopback($from)) { Send-Reply $stream '200 OK' 'ok'; continue }
+        $link.Step = "$method $($path -replace '^(/[a-z]+)/.*', '$1')"
         Write-Log "підключення з $from  $method $($path -replace '^(/[a-z]+)/.*', '$1')"
         if ($method -eq 'GET' -and $path -eq '/') { Send-Reply $stream '200 OK' (T 'r_ok'); continue }
         if ($method -eq 'GET' -and $path -eq '/files') { Send-Bytes $stream '200 OK' 'text/html; charset=utf-8' $utf8.GetBytes((Get-FilesPage)); continue }
@@ -277,7 +285,7 @@ while (-not $link.Exit) {
             while ($read -lt $len) {
                 $n = $stream.Read($data, $read, $len - $read)
                 if ($n -le 0) { throw "connection closed" }
-                $read += $n
+                $read += $n; $link.Beat++
             }
             $kind = Get-ImageKind $data
             if ($kind) {
